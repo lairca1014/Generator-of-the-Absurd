@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>荒诞发生器</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #ffffff; }
+        #hint { position: fixed; bottom: 20px; right: 20px; color: rgba(0,0,0,0.2); font-size: 24px; cursor: pointer; user-select: none; z-index: 10; }
+        #quote { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #333; font-family: 'SimSun', 'Songti SC', serif; font-size: 18px; text-align: center; opacity: 0; transition: opacity 0.8s ease-in-out; padding: 20px; border: 1px solid #ccc; background: rgba(255,255,255,0.95); z-index: 10; }
+    </style>
+</head>
+<body>
+    <div id="hint">?</div>
+    <div id="quote"></div>
+
+    <script>
+        let particles = [];
+        let quotes = [
+            "存在先于本质。——萨特",
+            "人是其行动的总和，而非其意图的总和。——萨特",
+            "未能杀死我的，将使我更强大。——尼采",
+            "未能杀死我的，将使我更强大。——尼采",
+            "人是被抛入世界的存在，必须承担起自身的此在。——海德格尔",
+            "世界是荒诞的。——加缪",
+            "我们反抗，故我们存在。——加缪",
+            "对未来的真正慷慨，是把一切都献给现在。——加缪",
+            "焦虑是自由的眩晕。——克尔凯郭尔",
+            "人被判决为自由，他承担整个世界的重量。——萨特",
+            "在毫无意义的荒诞生命里，反抗赋予生命以价值。——加缪",
+            "他人即地狱。——萨特",
+            "重要的不是治愈，而是带着病痛活下去。——加缪"
+        ];
+        let quoteDiv = document.getElementById('quote');
+        let hintDiv = document.getElementById('hint');
+
+        function setup() {
+            createCanvas(windowWidth, windowHeight);
+            // 粒子数量
+            for (let i = 0; i < 800; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function draw() {
+            // 拖尾效果：数值越小，尾巴越长
+            fill(255, 255, 255, 15); 
+            noStroke();
+            rect(0, 0, width, height);
+
+            stroke(0); // 黑线
+            strokeWeight(2);
+            //
+
+            for (let p of particles) {
+                p.update();
+                p.display();
+            }
+	
+}
+
+        class Particle {
+            constructor() {
+                this.mode = floor(random(3)); // 0: 圆周, 1: 利萨茹(8字), 2: 方形
+                this.angle = random(TWO_PI);
+                this.speed = random(0.01, 0.008); // 速度
+                this.radiusX = random(20, width / 3);
+                this.radiusY = random(20, height / 3);
+                this.centerX = random(width * 0.1, width * 0.9);
+                this.centerY = random(height * 0.1, height * 0.9);
+            }
+
+            update() {
+                // 点击扰动逻辑
+                if (mouseIsPressed) {
+                    let d = dist(this.centerX, this.centerY, mouseX, mouseY);
+                    // 扰动范围 
+                    if (d < 300) {
+                        let angleToMouse = atan2(this.centerY - mouseY, this.centerX - mouseX);
+                        // 扰动力度
+                        let force = map(d, 0, 450, 100, 0); 
+                        this.centerX += cos(angleToMouse) * force * 0.6;
+                        this.centerY += sin(angleToMouse) * force * 0.6;
+                    }
+                }
+
+                this.angle += this.speed;
+            }
+
+            display() {
+                let x, y;
+                if (this.mode == 0) { // 圆周运动
+                    x = this.centerX + cos(this.angle) * this.radiusX;
+                    y = this.centerY + sin(this.angle) * this.radiusY;
+                } else if (this.mode == 1) { // 利萨茹曲线
+                    x = this.centerX + cos(this.angle) * this.radiusX;
+                    y = this.centerY + sin(this.angle * 2) * this.radiusY;
+                } else { // 方形运动
+                    let t = this.angle % TWO_PI;
+                    if (t < HALF_PI) { x = this.centerX + this.radiusX; y = this.centerY + map(t, 0, HALF_PI, -this.radiusY, this.radiusY); }
+                    else if (t < PI) { x = this.centerX + map(t, HALF_PI, PI, this.radiusX, -this.radiusX); y = this.centerY + this.radiusY; }
+                    else if (t < PI + HALF_PI) { x = this.centerX - this.radiusX; y = this.centerY + map(t, PI, PI + HALF_PI, this.radiusY, -this.radiusY); }
+                    else { x = this.centerX + map(t, PI + HALF_PI, TWO_PI, -this.radiusX, this.radiusX); y = this.centerY - this.radiusY; }
+                }
+                
+                point(x, y);
+            }
+        }
+
+        function mousePressed() {
+            let randomQuote = quotes[floor(random(quotes.length))];
+            quoteDiv.innerHTML = randomQuote;
+            quoteDiv.style.opacity = 1;
+        }
+
+        function mouseReleased() {
+            quoteDiv.style.opacity = 0;
+        }
+
+        hintDiv.addEventListener('click', () => {
+            let randomQuote = quotes[floor(random(quotes.length))];
+            quoteDiv.innerHTML = randomQuote;
+            quoteDiv.style.opacity = 1;
+            setTimeout(() => { quoteDiv.style.opacity = 0; }, 4000);
+        });
+    </script>
+</body>
+</html>
